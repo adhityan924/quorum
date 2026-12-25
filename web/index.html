@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quorum · Replicated store</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <strong class="brand row"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><g stroke="#1c49ae" stroke-width="2" fill="none"><circle cx="17" cy="16" r="13"/><path d="M18 18L31 31M17 8a8 8 0 1 0 8 8" stroke-width="4"/></g></svg>Quorum</strong>
+  <span class="sub">Replicated store</span>
+  <span class="push session">Local simulation</span>
+  <button id="guide">Guide</button>
+  <button id="reset" disabled>Reset</button>
+</div></header>
+<main class="wrap">
+  <div class="title row">
+    <div><h1>Consensus lab</h1><p id="summary">Connecting to the cluster…</p></div>
+    <div class="row actions"><button id="elect" disabled>Elect leader</button><button id="heal" disabled>Heal all</button></div>
+  </div>
+  <div id="problem" role="alert" hidden></div>
+  <div hidden id="workspace">
+    <div class="lab">
+      <section class="scene" aria-label="Network topology">
+        <div class="row cap"><span id="phase"></span><span class="push">Term <b id="term"></b></span></div>
+        <svg id="network" viewBox="0 0 900 456" role="group" aria-label="Choose a client target"></svg>
+        <div class="row caption"><span>Dial = committed log entries / 128</span><span class="push">Majority · 2 votes</span></div>
+      </section>
+      <section class="control">
+        <div class="row"><h2>Client request</h2><code id="clientTarget" class="push"></code></div>
+        <form id="request">
+          <div class="switch row" role="group" aria-label="Command">
+            <button id="put" type="button" aria-pressed="true">Write</button>
+            <button id="get" type="button" aria-pressed="false">Read</button>
+          </div>
+          <div class="inputs">
+            <label>Key<input id="key" name="key" required maxlength="32" value="release" autocomplete="off" spellcheck="false"></label>
+            <label id="valueField">Value<input id="value" name="value" required maxlength="80" value="canary" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <button id="send" type="submit">Write to A</button>
+        </form>
+        <div id="reply" role="status"></div>
+        <div class="row connection"><div><b id="route"></b><small id="progress"></small></div><button id="isolate" class="push"></button></div>
+      </section>
+    </div>
+    <section class="log">
+      <div class="row"><h2>Replication log</h2>
+        <div class="row legend"><span>Committed</span><span>Pending</span><span>Barrier</span></div>
+        <div class="push row pages"><button id="older" aria-label="Earlier entries">‹</button><output id="range"></output><button id="later" aria-label="Later entries">›</button></div>
+      </div>
+      <div id="matrix"></div>
+      <div id="entry" aria-live="polite"></div>
+    </section>
+    <section class="activity"><div class="row"><h2>Cluster activity</h2><span class="push">Newest first · Up to 24 events</span></div><ol id="events"></ol></section>
+  </div>
+  <footer>In memory · One process, three replica states · Restart clears the store</footer>
+</main>
+<dialog id="help" aria-labelledby="how">
+  <form method="dialog"><div class="row"><h2 id="how">Test a network partition</h2><button class="push">Close</button></div></form>
+  <ol>
+    <li>On a fresh cluster, write <code>canary</code> to A. Each commit requires two matching copies.</li>
+    <li>Isolate A. Change the value to <code>old</code> and write again. A still considers itself the leader, but its entry is pending. Try a read.</li>
+    <li>Elect a leader among the connected replicas. Select B and write <code>stable</code>.</li>
+    <li>Heal all links. The new leader replaces the conflicting entry. Select A and read the key to confirm.</li>
+  </ol>
+  <p>A barrier is an empty entry opening a new term. The log inspector shows pending entries for debugging. Client reads return only committed values from a confirmed majority.</p>
+  <p>Links and elections are controlled here. There are no physical servers or election timers. All tabs share this store. Use non-sensitive examples only.</p>
+</dialog>
+<dialog id="confirm" aria-labelledby="warning">
+  <h2 id="warning">Reset the shared cluster?</h2>
+  <p>All keys, entries and events in this local simulation will be cleared for every open tab.</p>
+  <form method="dialog" class="row"><button value="cancel" class="push">Cancel</button><button value="reset">Reset cluster</button></form>
+</dialog>
+</body></html>
